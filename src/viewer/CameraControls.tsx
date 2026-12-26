@@ -9,7 +9,7 @@ import { prefersReducedMotion } from './motion'
 
 const MIN_POLAR = 0.22
 const MAX_POLAR = 1.52
-const TRANSITION_SECONDS = 0.3
+const TRANSITION_SECONDS = 0.22
 const VIEWS: Record<CameraPresetId, { theta: number; phi: number }> = {
   default: { theta: 0.62, phi: 1.3 },
   front: { theta: 0, phi: 1.5 },
@@ -28,10 +28,9 @@ export function CameraRig() {
   const controls = useRef<OrbitControlsImpl>(null)
   const tween = useRef<Tween | null>(null)
 
-  const { center, radius: boundRadius } = CHAIR_BOUNDS
-  const halfVertical = MathUtils.degToRad(camera.fov / 2)
-  const halfHorizontal = Math.atan(Math.tan(halfVertical) * aspect)
-  const fit = (boundRadius / Math.sin(Math.min(halfVertical, halfHorizontal))) * 1.15
+  const { center } = CHAIR_BOUNDS
+  // Reserve horizontal space for the arms when the mobile editor collapses.
+  const fit = Math.max(0.635, 0.56 / aspect) / Math.tan(MathUtils.degToRad(camera.fov / 2))
 
   const apply = (pose: Pose) => {
     const orbit = controls.current!
@@ -57,14 +56,18 @@ export function CameraRig() {
     invalidate()
   }
 
-  const initialized = useRef(false)
+  const previousFit = useRef<number | null>(null)
   useLayoutEffect(() => {
-    if (initialized.current) return
-    initialized.current = true
-    apply({ ...VIEWS.default, radius: fit, center })
-    // first frame only
+    const previous = previousFit.current
+    previousFit.current = fit
+    if (!previous) apply({ ...VIEWS.default, radius: fit, center })
+    else if (fit !== previous) {
+      const pose = current()
+      tween.current = null
+      apply({ ...pose, radius: pose.radius * fit / previous })
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [fit])
 
   useEffect(() => {
     const orbit = controls.current!
@@ -75,15 +78,6 @@ export function CameraRig() {
     return () => orbit.removeEventListener('start', stop)
   }, [])
 
-  // Keep the viewer's chosen angle; only pull back if a resized window no longer fits.
-  useEffect(() => {
-    const now = current()
-    if (now.center.distanceTo(center) > 1e-4 || now.radius < fit) {
-      moveTo({ ...now, center, radius: Math.max(now.radius, fit) })
-    }
-    // driven by center and fit only
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [center, fit])
 
   useEffect(() => {
     if (!command) return

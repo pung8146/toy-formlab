@@ -19,6 +19,8 @@ test('without WebGL2 the poster and the form still work', async ({ page }) => {
 })
 
 test('context loss shows the poster and retry rebuilds the viewer with the same config', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
   await page.goto('/')
   await expect(page.locator('canvas')).toBeVisible({ timeout: 30_000 })
   await expect(page.getByRole('button', { name: '기본 시점' })).toBeVisible({ timeout: 30_000 })
@@ -31,6 +33,7 @@ test('context loss shows the poster and retry rebuilds the viewer with the same 
   await expect(page.locator('canvas')).toBeVisible({ timeout: 30_000 })
   await expect(page.getByRole('button', { name: '기본 시점' })).toBeVisible({ timeout: 30_000 })
   await expect(page.getByTestId(summary)).toContainText('플럼')
+  expect(errors).toEqual([])
 })
 
 test('a failed 3D download offers reopening the page with the current config', async ({ page }) => {

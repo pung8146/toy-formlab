@@ -1,70 +1,27 @@
 .actions {
-  display: grid;
-  gap: 10px;
+  padding: 8px var(--gutter) max(var(--space), env(safe-area-inset-bottom));
+  max-height: 48%;
+  overflow: auto;
 }
-
-.row {
-  display: flex;
-  gap: 8px;
+.row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.row p { font-size: 1rem; font-weight: 650; }
+.quiet { color: var(--ink-soft); font-size: .82rem; max-width: 42%; gap: 4px; }
+.quiet svg { width: 15px; }
+.buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+.buttons button {
+  min-height: 50px;
+  border: 1px solid #999ca0;
+  border-radius: 6px;
+  font-size: .96rem;
+  font-weight: 600;
 }
-
-.primary,
-.button,
-.quiet {
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid var(--line);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.primary,
-.primary + .button {
-  flex: 1;
-}
-
-.primary {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--bg);
-}
-
-.quiet {
-  justify-self: start;
-  padding: 0;
-  border: 0;
-  color: var(--ink-soft);
-}
-
-.primary:focus-visible,
-.button:focus-visible,
-.quiet:focus-visible,
-.manual input:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
-.manual {
-  display: grid;
-  gap: 6px;
-  font-size: 13px;
-}
-
-.manual input {
-  min-height: 44px;
-  padding: 0 10px;
-  border: 1px solid var(--line);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: 13px;
-}
-
-.confirm {
-  display: grid;
-  gap: 8px;
-  font-size: 14px;
+.buttons .primary { background: var(--ink); border-color: var(--ink); color: white; }
+.buttons .primary:hover { background: #383a3d; }
+.notice { color: var(--ink-soft); font-size: .875rem; }
+.actions input { width: 100%; height: 44px; }
+@media (max-width: 679px), (max-width: 959px) and (orientation: portrait), (max-height: 520px) {
+  .actions { padding-top: 0; }
+  .buttons button { min-height: 46px; }
+  .buttons { margin-top: 2px; }
+  .row p { font-size: .94rem; }
 }

@@ -1,4 +1,5 @@
 import { Component, lazy, Suspense, useCallback, useState, type ReactNode } from 'react'
+import { DEFAULT_CONFIG, PART_IDS } from '../product/chair/catalog'
 import { serializeConfig } from '../product/chair/url'
 import { useChair } from '../product/chair/store'
 import styles from './ViewerBoundary.module.css'
@@ -31,9 +32,10 @@ class Catch extends Component<{ onError: () => void; children: ReactNode }, { fa
 }
 
 const POSTER = `${import.meta.env.BASE_URL}assets/chair/poster.jpg`
-const POSTER_NOTE = '3D를 표시할 수 없어 사진으로 보여 줍니다. 사진은 기본 구성이며 현재 구성과 다를 수 있습니다. 편집과 저장, 공유는 계속 쓸 수 있습니다.'
+const POSTER_NOTE = '3D 미리보기를 사용할 수 없습니다. 편집·저장·공유는 가능합니다.'
 
 export function ViewerBoundary() {
+  const isDefault = useChair(s => PART_IDS.every(id => DEFAULT_CONFIG[id] === s.config[id]))
   const [status, setStatus] = useState<ViewerStatus>(() => (supportsWebGL2() ? 'loading' : 'unsupported'))
   const [attempt, setAttempt] = useState(0)
   const setViewerReady = useChair((s) => s.setViewerReady)
@@ -73,19 +75,19 @@ export function ViewerBoundary() {
           </Suspense>
         </Catch>
       )}
-      {status !== 'ready' && (
+      {status !== 'ready' && isDefault && (
         <img className={styles.poster} src={POSTER} alt="라운지 체어 기본 구성 사진" />
       )}
       {status === 'loading' && <p className={styles.loading}>3D 뷰어 준비 중</p>}
       {showNote && (
         <div className={styles.note}>
-          <p>{POSTER_NOTE}</p>
+          <p role="alert">{POSTER_NOTE} {isDefault && '사진은 기본 구성이며 현재 구성과 다를 수 있습니다.'}</p>
           {(status === 'context-lost' || status === 'failed') && (
             <button type="button" className={styles.button} onClick={retry}>
               다시 시도
             </button>
           )}
-          {status === 'chunk-error' && (
+          {(status === 'chunk-error' || status === 'unsupported') && (
             <button type="button" className={styles.button} onClick={reopen}>
               페이지 다시 열기
             </button>

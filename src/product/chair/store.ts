@@ -56,7 +56,7 @@ export const useChair = create<ChairState>((set, get) => ({
   sendCamera: (cameraCommand) => set({ cameraCommand: { ...cameraCommand } }),
   selectPart: (selectedPart) => set({ selectedPart, outlineVisible: true }),
   setOption: (part, option) => set({ config: setOption(get().config, part, option), notice: '' }),
-  applyConfig: (config, notice = '') => set({ config, notice }),
+  applyConfig: (config, notice = '') => set({ config, notice, outlineVisible: false }),
   setNotice: (notice) => set({ notice }),
   setViewerReady: (viewerReady) => set({ viewerReady }),
   setPresetDialogOpen: (presetDialogOpen) => set({ presetDialogOpen }),
@@ -76,7 +76,7 @@ export const useChair = create<ChairState>((set, get) => ({
     set({ saved: next })
     return null
   },
-  loadPreset: (preset) => set({ config: preset.config, notice: `${preset.name} 구성을 불러왔습니다`, presetDialogOpen: false }),
+  loadPreset: (preset) => set({ outlineVisible: false, config: preset.config, notice: `${preset.name} 구성을 불러왔습니다`, presetDialogOpen: false }),
 }))
 
 export const shareLink = (config: ChairConfig) =>

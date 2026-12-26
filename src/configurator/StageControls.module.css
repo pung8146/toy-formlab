@@ -1,62 +1,55 @@
 .bar {
+  position: absolute;
+  inset: auto 0 max(22px, env(safe-area-inset-bottom));
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px 20px;
-  min-height: 65px;
-  padding: 10px 24px;
-  border-top: 1px solid var(--line);
+  padding: 0 max(24px, env(safe-area-inset-left));
+  gap: 10px;
+  pointer-events: none;
 }
-
-.group,
-.views {
+.bar > * { pointer-events: auto; }
+.views, .zoom, .menu, .angles {
   display: flex;
-  flex-wrap: wrap;
-  gap: 2px;
+  padding: 2px;
+  border-radius: 7px;
+  background: rgb(255 255 255 / 89%);
+  box-shadow: 0 1px 5px #1112;
 }
-
-.views {
-  margin-left: auto;
+.bar button { border-radius: 5px; padding: 0 12px; }
+.bar button:hover, .bar button[aria-expanded=true] { background: #e9ebec; }
+.views { margin-right: auto; }
+.zoom button { padding: 0; }
+.menu { position: relative; }
+.angles {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  right: 0;
+  flex-direction: column;
+  background: white;
+  z-index: 2;
 }
-
-.button,
-.step {
-  min-height: 44px;
-  min-width: 44px;
-  padding: 0 11px;
-  border: 1px solid transparent;
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.button:hover,
-.step:hover {
-  border-color: var(--line);
-}
-
-.button[aria-pressed='true'] {
-  border-color: var(--ink);
-}
-
-.button:focus-visible,
-.step:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
-.step {
-  padding: 0;
-}
-
-@media (max-width: 767px), (max-height: 599px) {
+.angles > div { display: flex; font-size: 1.2rem; }
+.angles button { flex: 1; font-size: inherit; }
+.reset, .angles[hidden], .angles .mobile { display: none; }
+@media (max-width: 679px), (max-width: 959px) and (orientation: portrait), (max-width: 907px), (max-height: 520px) {
   .bar {
-    padding: 8px 16px;
+    inset: 8px 0 auto;
+    justify-content: space-between;
+    padding: 0 max(8px, env(safe-area-inset-left));
   }
-
-  .views {
-    margin-left: 0;
+  .bar button { padding: 0 9px; font-size: .85rem; }
+  .angles button { white-space: nowrap; }
+  .views, .zoom { display: none; }
+  .reset, .angles .mobile { display: flex; }
+  .menu { padding: 0; background: none; box-shadow: none; }
+  .angles {
+    top: 100%;
+    bottom: auto;
+    left: 0;
+    right: auto;
+    max-height: 55dvh;
+    overflow: auto;
   }
+  .angles > div:last-child button { font-size: 1.2rem; }
+  .bar { z-index: 1; }
 }

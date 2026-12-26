@@ -10,7 +10,7 @@ import { useChair } from './store'
 export const MODEL_URL = `${import.meta.env.BASE_URL}models/chair.glb`
 
 // shortcut: measured once from the source model's accessor bounds; recompute if the model changes.
-export const CHAIR_BOUNDS = { center: new Vector3(0, 0.343, 0.009), radius: 0.61 }
+export const CHAIR_BOUNDS = { center: new Vector3(0, 0.287, 0.009) }
 
 const PART_BY_MESH: Record<string, PartId> = {
   SheenChair_fabric: 'fabric',
@@ -24,7 +24,7 @@ type ChairModelProps = {
   config: ChairConfig
   attempt: number
   multiTouch: RefObject<boolean>
-  onLoaded: () => void
+  onLoaded: () => () => void
 }
 
 export function ChairModel({ config, attempt, multiTouch, onLoaded }: ChairModelProps) {
@@ -61,6 +61,7 @@ export function ChairModel({ config, attempt, multiTouch, onLoaded }: ChairModel
     const hardware = OPTIONS.hardware[config.hardware]
     const hardwareMaterial = meshes.hardware.material as MeshStandardMaterial
     hardwareMaterial.color.set(hardware.color)
+    hardwareMaterial.envMapIntensity = 1.6
     hardwareMaterial.metalness = hardware.metalness
     hardwareMaterial.roughness = hardware.roughness
     invalidate()

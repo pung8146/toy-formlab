@@ -35,7 +35,7 @@ test('changing the fabric changes the render and the summary', async ({ page }) 
   await page.getByRole('radio', { name: '망고' }).check()
   await settle(page)
   expect(Buffer.compare(before, await shot(page))).not.toBe(0)
-  await expect(page.getByTestId('summary')).toContainText('원단 망고')
+  await expect(page.getByTestId('summary')).toContainText('망고 · 에보니 · 니켈')
 })
 
 test('changing the frame leaves the fabric as it was', async ({ page }) => {
@@ -45,17 +45,17 @@ test('changing the frame leaves the fabric as it was', async ({ page }) => {
   await page.getByRole('radio', { name: '오크' }).check()
   await settle(page)
   expect(Buffer.compare(before, await shot(page))).not.toBe(0)
-  await expect(page.getByTestId('summary')).toHaveText('원단 피콕, 프레임 오크, 금속 부품 니켈.')
+  await expect(page.getByTestId('summary')).toHaveText('피콕 · 오크 · 니켈')
 })
 
 test.describe('picking at the default 1440x900 view', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
   const seat = { x: 540, y: 470 }
-  const leg = { x: 636, y: 650 }
+  const leg = { x: 633, y: 657 }
 
   test('clicking the seat selects the fabric and a leg selects the frame', async ({ page }) => {
     await openViewer(page)
-    await page.getByRole('radio', { name: '금속 부품' }).check()
+    await page.getByRole('radio', { name: '금속' }).check()
     await page.mouse.click(seat.x, seat.y)
     await expect(page.getByRole('radio', { name: '원단' })).toBeChecked()
     await page.mouse.click(leg.x, leg.y)
@@ -65,7 +65,7 @@ test.describe('picking at the default 1440x900 view', () => {
   test('selecting a part draws a visible outline and leaves the backdrop alone', async ({ page }) => {
     await openViewer(page)
     // Mango keeps the scene free of blue, so blue pixels can only come from the outline.
-    await page.getByRole('button', { name: 'Mango' }).click()
+    await page.getByRole('button', { name: '망고 · 월넛 · 니켈' }).click()
     await settle(page)
     const silhouette = { x: 280, y: 220, width: 520, height: 360 }
     const backdrop = { x: 40, y: 80, width: 200, height: 120 }
@@ -97,13 +97,13 @@ test.describe('picking at the default 1440x900 view', () => {
 
   test('a rotate drag ending on the seat does not select it', async ({ page }) => {
     await openViewer(page)
-    await page.getByRole('radio', { name: '금속 부품' }).check()
+    await page.getByRole('radio', { name: '금속' }).check()
     await page.mouse.move(seat.x - 120, seat.y)
     await page.mouse.down()
     await page.mouse.move(seat.x, seat.y, { steps: 8 })
     await page.mouse.up()
     await settle(page)
-    await expect(page.getByRole('radio', { name: '금속 부품' })).toBeChecked()
+    await expect(page.getByRole('radio', { name: '금속' })).toBeChecked()
   })
 })
 
@@ -141,7 +141,7 @@ test('fifty option swaps do not grow GPU resources', async ({ page }) => {
   await openViewer(page)
   const swap = async (rounds: number) => {
     for (let i = 0; i < rounds; i++) {
-      await page.getByRole('button', { name: ['Peacock', 'Mango', 'Oat'][i % 3] }).click()
+      await page.getByRole('button', { name: ['피콕 · 에보니 · 니켈', '망고 · 월넛 · 니켈', '오트밀 · 오크 · 브라스'][i % 3] }).click()
       await page.waitForTimeout(40)
     }
     await settle(page)

@@ -18,7 +18,7 @@ test('the preset dialog has no axe violations', async ({ page }) => {
 
 test('arrow keys move within a radio group', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('radio', { name: '금속 부품' }).focus()
+  await page.getByRole('radio', { name: '금속' }).focus()
   await page.keyboard.press('ArrowLeft')
   await expect(page.getByRole('radio', { name: '프레임' })).toBeChecked()
 })
@@ -68,12 +68,37 @@ test.describe('narrow screens', () => {
     })
   }
 
-  test('mobile leaves page area outside the canvas to scroll', async ({ page }) => {
+  test('mobile keeps all fabric options and actions inside the viewport', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/')
     const stage = await page.getByRole('region', { name: '제품 무대' }).locator('[data-stage-view]').boundingBox()
     expect(stage!.height).toBeGreaterThanOrEqual(260)
     expect(stage!.height).toBeLessThanOrEqual(844 * 0.5)
-    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeGreaterThan(844)
+    await expect(page.getByRole('radio', { name: '플럼' })).toBeInViewport({ ratio: 1 })
+    await expect(page.getByRole('button', { name: '링크 복사' })).toBeInViewport({ ratio: 1 })
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(844)
   })
+})
+
+test('mobile recommendations and camera menu have no axe violations', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await page.getByRole('button', { name: '추천 조합' }).click()
+  await page.getByRole('button', { name: '시점 조절' }).click()
+  expect((await axe(page).analyze()).violations).toEqual([])
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: '시점 조절' })).toBeFocused()
+})
+
+test('product information and reset return keyboard focus', async ({ page }) => {
+  await page.goto('/')
+  for (const name of ['제품 정보', '구성 초기화']) {
+    const trigger = page.getByRole('button', { name })
+    await trigger.press('Enter')
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toBeVisible()
+    if (name === '제품 정보') await expect(dialog).toContainText('SheenChair · Wayfair · CC0')
+    await page.keyboard.press('Escape')
+    await expect(trigger).toBeFocused()
+  }
 })

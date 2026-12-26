@@ -23,7 +23,12 @@ export default function ProductViewer({ attempt, onReady, onContextLost }: Produ
   }
   const onPointerEnd = (event: PointerEvent) => pointers.current.delete(event.pointerId)
   // two frames so the poster stays up until the chair has actually been drawn
-  const onLoaded = useCallback(() => requestAnimationFrame(() => requestAnimationFrame(onReady)), [onReady])
+  const onLoaded = useCallback(() => {
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(onReady)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [onReady])
 
   return (
     <div

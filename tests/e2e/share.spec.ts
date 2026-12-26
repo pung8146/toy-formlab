@@ -69,9 +69,9 @@ test('a copied link opens the latest config in a new browser', async ({ browser 
 
 test('a pasted link applies in an already open tab', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Mango' }).click()
+  await page.getByRole('button', { name: '망고 · 월넛 · 니켈' }).click()
   const expected = await summary(page).textContent()
-  await page.getByRole('button', { name: 'Oat' }).click()
+  await page.getByRole('button', { name: '오트밀 · 오크 · 브라스' }).click()
   await page.evaluate(() => { location.hash = 'v=1' })
   await expect(page.getByRole('status')).toContainText('공유 링크')
   expect(expected).toContain('망고')
@@ -93,7 +93,7 @@ test('an invalid link shows a warning and the default without touching presets',
   await page.goto('/#v=9&p=lamp-01')
   await page.reload()
   await expect(page.getByRole('status')).toContainText('공유 링크')
-  await expect(summary(page)).toContainText('원단 피콕')
+  await expect(summary(page)).toContainText('피콕 · 에보니 · 니켈')
   expect(await page.evaluate((key) => localStorage.getItem(key), KEY)).toBe(before)
 })
 
@@ -124,6 +124,9 @@ test('blocked localStorage does not break the app', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('radio', { name: '플럼' }).check()
   await expect(summary(page)).toContainText('플럼')
+  await page.getByRole('button', { name: '저장 목록' }).click()
+  await expect(page.getByRole('dialog')).toContainText('저장소가 차단')
+  await expect(page.getByRole('dialog').getByLabel('이름')).toBeDisabled()
 })
 
 test('resetting the config asks first and restores the default', async ({ page }) => {

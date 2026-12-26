@@ -1,67 +1,59 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { DEFAULT_CONFIG } from '../product/chair/catalog'
 import { shareLink, useChair } from '../product/chair/store'
+import { describeConfig } from './PartControls'
+import { Icon } from './Icon'
 import styles from './ShareActions.module.css'
 
 export function ShareActions() {
   const { setPresetDialogOpen, setNotice, applyConfig } = useChair.getState()
+  const config = useChair(s => s.config)
+  const notice = useChair(s => s.notice)
+  const reset = useRef<HTMLDialogElement>(null)
   const [manualLink, setManualLink] = useState('')
-  const [confirmingReset, setConfirmingReset] = useState(false)
 
   const copyLink = async () => {
-    const link = shareLink(useChair.getState().config)
+    const link = shareLink(config)
     try {
       await navigator.clipboard.writeText(link)
       setManualLink('')
-      setNotice('링크를 복사했습니다')
+      if (config === useChair.getState().config) setNotice('링크를 복사했습니다')
     } catch {
+      if (config !== useChair.getState().config) return
       setManualLink(link)
-      setNotice('클립보드를 쓸 수 없어 링크를 아래에 표시했습니다')
+      setNotice('아래 주소를 직접 복사하세요')
     }
   }
 
   return (
-    <div className={styles.actions}>
+    <footer className={styles.actions}>
       <div className={styles.row}>
-        <button type="button" className={styles.primary} onClick={() => setPresetDialogOpen(true)}>
-          저장
-        </button>
-        <button type="button" className={styles.button} onClick={copyLink}>
-          링크 복사
+        <p aria-live="polite" data-testid="summary">{describeConfig(config)}</p>
+        <button className={styles.quiet} onClick={() => reset.current?.showModal()}>
+          <Icon name="reset" />구성 초기화
         </button>
       </div>
-
-      {manualLink && (
-        <label className={styles.manual}>
-          공유 링크
-          <input readOnly value={manualLink} onFocus={(event) => event.target.select()} />
-        </label>
+      <p className={styles.notice} role="status">{notice}</p>
+      {notice && manualLink === shareLink(config) && (
+        <input aria-label="공유 링크" readOnly value={manualLink} onFocus={e => e.target.select()} />
       )}
-
-      {confirmingReset ? (
-        <div className={styles.confirm}>
-          <span>기본 구성으로 되돌립니다. 저장 목록은 유지됩니다.</span>
-          <div className={styles.row}>
-            <button
-              type="button"
-              className={styles.button}
-              onClick={() => {
-                applyConfig(DEFAULT_CONFIG, '기본 구성으로 되돌렸습니다')
-                setConfirmingReset(false)
-              }}
-            >
-              초기화 확인
-            </button>
-            <button type="button" className={styles.button} onClick={() => setConfirmingReset(false)}>
-              취소
-            </button>
-          </div>
-        </div>
-      ) : (
-        <button type="button" className={styles.quiet} onClick={() => setConfirmingReset(true)}>
-          구성 초기화
+      <div className={styles.buttons}>
+        <button className={styles.primary} onClick={() => setPresetDialogOpen(true)}>
+          <Icon name="bookmark" />구성 저장
         </button>
-      )}
-    </div>
+        <button onClick={copyLink}><Icon name="link" />링크 복사</button>
+      </div>
+      <dialog ref={reset} aria-labelledby="reset-title">
+        <h2 id="reset-title">기본 구성으로 되돌릴까요?</h2>
+        <p>저장 목록은 유지됩니다.</p>
+        <div className={styles.buttons}>
+          <button onClick={() => reset.current?.close()}>취소</button>
+          <button className={styles.primary} onClick={() => {
+            applyConfig(DEFAULT_CONFIG, '기본 구성으로 되돌렸습니다')
+            reset.current?.close()
+          }}>초기화 확인</button>
+        </div>
+      </dialog>
+    </footer>
   )
 }

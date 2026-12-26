@@ -1,30 +1,56 @@
 :root {
-  --bg: #f0efeb;
-  --ink: #20221f;
-  --ink-soft: #565954;
-  --line: #8b8d86;
-  --focus: #2f4fa8;
+  --bg: #e8e9e9;
+  --ink: #1c1e20;
+  --ink-soft: #56595e;
+  --line: #d4d6d8;
+  --focus: #2355bf;
   --danger: #a3271b;
-  --warm: #f5c98c;
+  --gutter: 30px;
+  --space: clamp(18px, 3.4dvh, 32px);
   font-family: 'Pretendard Variable', Pretendard, system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-  font-size: 15px;
+  font-size: 100%;
   line-height: 1.4;
-}
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  background: var(--bg);
   color: var(--ink);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
+*, *::before, *::after { box-sizing: border-box; }
+body, h1, h2, h3, p, fieldset { margin: 0; }
+fieldset { padding: 0; min-width: 0; border: none; }
+button, input { color: inherit; font: inherit; }
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  font-size: .9rem;
+  font-weight: 550;
+  cursor: pointer;
+}
+button:hover { color: #00565a; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+dialog {
+  color: inherit;
+  border: 0;
+  border-radius: 10px;
+  padding: 24px;
+  width: min(420px, 90vw);
+}
+dialog::backdrop { background: rgb(20 24 28 / 42%); }
+dialog p { margin: 12px 0; }
+dialog button { border: 1px solid var(--line); padding: 0 14px; border-radius: 5px; }
+@media (max-height: 760px) {
+  :root { --space: 17px; }
+}
+@media (max-width: 679px), (max-width: 959px) and (orientation: portrait), (max-height: 520px) {
+  :root { --gutter: clamp(14px, 5vw, 32px); --space: 12px; }
+}
 @media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
-  }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }
