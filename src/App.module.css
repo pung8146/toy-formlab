@@ -32,6 +32,14 @@
   padding-right: env(safe-area-inset-right);
 }
 .expand { display: none; }
+
+/* Intro: the stage takes the whole page; leaving opens the editor column and fades its content in. */
+.app[data-intro] .panel { overflow: hidden; }
+.app[data-intro=on] .main { grid-template-columns: minmax(0, 1fr) 0px; }
+.app[data-intro=on] .panel { border-color: transparent; }
+.app[data-intro=on] .panel > * { opacity: 0; }
+.app[data-intro=leaving] .main { transition: grid-template-columns 800ms cubic-bezier(.65, 0, .35, 1); }
+.app[data-intro=leaving] .panel > * { transition: opacity 500ms ease 450ms; }
 @media (max-height: 520px) {
   .header { min-height: 46px; }
 }
@@ -55,4 +63,9 @@
   .main[data-expanded=true] { grid-template-rows: minmax(0, 1fr) 0px; }
   .main[data-expanded=true] .panel { visibility: hidden; }
   .main[data-expanded=true] .expand { bottom: max(12px, env(safe-area-inset-bottom)); }
+  .app[data-intro=on] .main { grid-template-rows: minmax(0, 1fr) 0px; }
+  .app[data-intro=leaving] .main {
+    transition: grid-template-rows 800ms cubic-bezier(.65, 0, .35, 1);
+  }
+  .app[data-intro] .expand { display: none; }
 }

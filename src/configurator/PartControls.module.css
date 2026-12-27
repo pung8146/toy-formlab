@@ -13,6 +13,7 @@
   line-height: 1.2;
   font-weight: 650;
 }
+.title h2:focus { outline: none; }
 .title button { display: none; }
 .presets, .materials { margin-top: var(--space); }
 .presets h3 { font-size: .96rem; font-weight: 640; margin-bottom: 12px; }

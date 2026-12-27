@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, skipIntro, test, type Page } from './fixtures'
 
 const KEY = 'formlab:chair:v1'
 const summary = (page: Page) => page.getByTestId('summary')
@@ -51,6 +51,7 @@ test('the eleventh preset is refused with a reason', async ({ page }) => {
 
 test('a copied link opens the latest config in a new browser', async ({ browser }) => {
   const sender = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'] })
+  await skipIntro(sender)
   const page = await sender.newPage()
   await page.goto('/')
   await page.getByRole('radio', { name: '세이지' }).check()

@@ -3,13 +3,17 @@ import { DEFAULT_CONFIG, type PartId } from './catalog'
 import { setOption, type ChairConfig } from './config'
 import { MAX_PRESETS, createPreset, readSaved, validatePresetName, writeSaved, type SavedPreset, type SavedState } from './storage'
 import { parseConfigFragment, serializeConfig } from './url'
+import { prefersReducedMotion } from '../../viewer/motion'
 
 export type CameraPresetId = 'default' | 'front' | 'side' | 'top'
 export type CameraCommand =
-  | { type: 'preset'; id: CameraPresetId }
+  | { type: 'preset'; id: CameraPresetId; seconds?: number }
   | { type: 'rotate'; delta: number }
   | { type: 'tilt'; delta: number }
   | { type: 'zoom'; factor: number }
+
+// 'leaving' covers the hand-off animation from the intro to the editor.
+export type IntroPhase = 'on' | 'leaving' | 'off'
 
 type ChairState = {
   config: ChairConfig
@@ -21,6 +25,8 @@ type ChairState = {
   saved: SavedPreset[]
   storageStatus: SavedState['status']
   presetDialogOpen: boolean
+  intro: IntroPhase
+  enterConfigurator: () => void
   sendCamera: (command: CameraCommand) => void
   selectPart: (part: PartId) => void
   setOption: (part: PartId, option: string) => void
@@ -34,6 +40,10 @@ type ChairState = {
 }
 
 const SAVE_FAILED = '저장하지 못했습니다. 링크 복사로 구성을 보관하세요.'
+
+// Once per tab: a reload after entering goes straight to the editor.
+const INTRO_KEY = 'formlab:intro-seen'
+const INTRO_EXIT_MS = 900
 
 const browserStorage = () => {
   try {
@@ -53,6 +63,17 @@ export const useChair = create<ChairState>((set, get) => ({
   saved: [],
   storageStatus: 'ok',
   presetDialogOpen: false,
+  intro: 'off',
+  enterConfigurator: () => {
+    try {
+      window.sessionStorage.setItem(INTRO_KEY, '1')
+    } catch {
+      // storage blocked: the intro simply shows again next time
+    }
+    const instant = prefersReducedMotion()
+    set({ intro: instant ? 'off' : 'leaving', cameraCommand: { type: 'preset', id: 'default', seconds: 1.4 } })
+    if (!instant) setTimeout(() => set({ intro: 'off' }), INTRO_EXIT_MS)
+  },
   sendCamera: (cameraCommand) => set({ cameraCommand: { ...cameraCommand } }),
   selectPart: (selectedPart) => set({ selectedPart, outlineVisible: true }),
   setOption: (part, option) => set({ config: setOption(get().config, part, option), notice: '' }),
@@ -90,9 +111,17 @@ function applyHash() {
   else applyConfig(DEFAULT_CONFIG, `공유 링크를 읽을 수 없어 기본 구성으로 시작합니다. ${result.error}.`)
 }
 
+function introSeen() {
+  try {
+    return window.sessionStorage.getItem(INTRO_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
 export function bootChair() {
   const { status, presets } = readSaved(browserStorage())
-  useChair.setState({ storageStatus: status, saved: presets })
+  useChair.setState({ storageStatus: status, saved: presets, intro: location.hash || introSeen() ? 'off' : 'on' })
   applyHash()
   window.addEventListener('hashchange', applyHash)
 }

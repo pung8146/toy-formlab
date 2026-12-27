@@ -8,6 +8,8 @@
   pointer-events: none;
 }
 .bar > * { pointer-events: auto; }
+.bar { animation: rise 500ms cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
 .views, .zoom, .menu, .angles {
   display: flex;
   padding: 2px;

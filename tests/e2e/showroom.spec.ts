@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 test('one material, a full look, then a custom save and share', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])

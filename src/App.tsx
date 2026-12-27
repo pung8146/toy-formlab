@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { Icon } from './configurator/Icon'
+import { Intro } from './configurator/Intro'
 import { PartControls } from './configurator/PartControls'
 import { PresetDialog } from './configurator/PresetDialog'
 import { ShareActions } from './configurator/ShareActions'
@@ -13,9 +14,10 @@ export function App() {
   const [recommend, setRecommend] = useState(false)
   const info = useRef<HTMLDialogElement>(null)
   const setPresetDialogOpen = useChair((s) => s.setPresetDialogOpen)
+  const intro = useChair((s) => s.intro)
 
   return (
-    <div className={styles.app}>
+    <div className={styles.app} data-intro={intro === 'off' ? undefined : intro}>
       <header className={styles.header}>
         <h1>FormLab</h1>
         <button className={styles.info} onClick={() => info.current?.showModal()}>
@@ -30,6 +32,7 @@ export function App() {
           <div className={styles.canvas} data-stage-view>
             <ViewerBoundary />
           </div>
+          <Intro />
           <StageControls />
           <button className={styles.expand} aria-controls="editor" aria-expanded={!expanded}
             onClick={() => {
@@ -39,7 +42,7 @@ export function App() {
             <Icon name={expanded ? 'edit' : 'expand'} />{expanded ? '소재 편집' : '크게 보기'}
           </button>
         </section>
-        <aside id="editor" className={styles.panel} aria-label="구성 편집">
+        <aside id="editor" className={styles.panel} aria-label="구성 편집" inert={intro === 'on'}>
           <PartControls recommend={recommend} onToggle={() => setRecommend(!recommend)} onInfo={() => info.current?.showModal()} />
           <ShareActions />
         </aside>

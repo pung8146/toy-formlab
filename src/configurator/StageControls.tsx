@@ -23,10 +23,11 @@ const STEP_BUTTONS: { label: string; text: string; command: CameraCommand }[] = 
 
 export function StageControls() {
   const viewerReady = useChair((s) => s.viewerReady)
+  const intro = useChair((s) => s.intro)
   const sendCamera = useChair((s) => s.sendCamera)
   const [open, setOpen] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
-  if (!viewerReady) return null
+  if (!viewerReady || intro !== 'off') return null
 
   const views = VIEW_BUTTONS.map(({ id, label }) => (
     <button key={id} aria-label={label} onClick={() => sendCamera({ type: 'preset', id })}>

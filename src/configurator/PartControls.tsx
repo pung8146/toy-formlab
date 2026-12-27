@@ -23,7 +23,7 @@ export function PartControls({ onInfo, recommend, onToggle }: Props) {
   return (
     <div className={styles.editor} data-recommend={recommend}>
       <div className={styles.title}>
-        <h2>Lounge Chair</h2>
+        <h2 id="editor-title" tabIndex={-1}>Lounge Chair</h2>
         <button aria-label="제품 정보" onClick={onInfo}><Icon name="info" /></button>
         <button onClick={onToggle}>
           <Icon name={recommend ? 'edit' : 'grid'} />{recommend ? '소재 편집' : '추천 조합'}
